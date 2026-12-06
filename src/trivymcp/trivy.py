@@ -5,11 +5,24 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError 
 
 import re
-
 import subprocess
+import sys
 
-# Initialize the MCP server
-mcp = MCPServer("trivy", "trivy", "Trivy MCP server for vulnerability scanning")
+
+def main() -> int:
+    """Main entry point for the Trivy MCP server."""
+    try:
+        mcp.run(transport="stdio")
+    except Exception as e:
+        print(f"Error running MCP server: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+def init() -> MCPServer:
+    """Initialize and return the Trivy MCP server."""
+    return MCPServer("trivy", "trivy", "Trivy MCP server for vulnerability scanning")
+
+mcp = init()
 
 @mcp.tool()
 async def scan_image(image: str, options: dict[str, Any] = None) -> dict[str, Any]:
@@ -33,15 +46,10 @@ async def scan_image(image: str, options: dict[str, Any] = None) -> dict[str, An
 
     # Implementation for scanning the image
     try:
-        #cmd = "trivy image %s --format json" % image
         cmd = f"trivy image {image} --format json"
         scan_result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
         if scan_result.returncode != 0:
             raise ToolError(f"Error while scanning the image: {scan_result.stderr.strip()}")
-
-        #print(f"Trivy scan output: {scan_result.stdout.strip()}")  # Debugging line
-        
-        #print(f"Trivy scan output: {scan_result.output.strip()}")  # Debugging line
 
         scan_output = scan_result.stdout.strip()
         if  scan_output is None or scan_output.strip() == "":
@@ -60,4 +68,4 @@ async def scan_image(image: str, options: dict[str, Any] = None) -> dict[str, An
 
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    sys.exit(main())
