@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "trivy_container_scanner": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/Users/immi/Documents/sandbox/TrivyMCP/src/trivymcp",
+        "run",
+        "trivy.py"
+      ]
+    }
+  }
+}
